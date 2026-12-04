@@ -265,13 +265,15 @@ wrapper.appendChild(webformChatnow);
         try {
             embeddedservice_bootstrap.settings.language = 'en_US';
 
-            window.addEventListener("onEmbeddedMessagingPreChatSubmitted", function (event) {
-                if (event.detail &&
-                    event.detail.prechatSubmitFields &&
-                    event.detail.prechatSubmitFields._firstName) {
-                    firstName = event.detail.prechatSubmitFields._firstName;
+            // Fetching Customer Name
+                if (messageText && messageText.includes("I'm your Nuffield Health virtual assistant.")) {
+                    const match = messageText.match(/Hi\s+([^,]+),\s*I'm your Nuffield Health virtual assistant\./);
+
+                    if (match) {
+                        const firstName = match[1].trim();
+                        console.log('Customer Name:', firstName);
+                    }
                 }
-            });
 
             var IDLE_TIME = 5 * 60 * 1000;
             var idleTimer = null;
