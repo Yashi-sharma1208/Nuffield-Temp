@@ -8,9 +8,77 @@
 <h1>This is a Heading</h1>
 <p>This is a paragraph.</p>
 <style>
-/* Hides the native Salesforce Embedded Messaging launcher button/frame.
-   This is global page CSS, not component CSS, because these elements are
-   rendered by the Salesforce bootstrap script outside any LWC's shadow DOM. */
+.chat-button {
+    padding: 14px 28px;
+    background: #085482;
+    color: #ffffff;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.18s ease, box-shadow 0.18s ease;
+    outline: none;
+    box-shadow: 0 0 0 0px transparent;
+    position: fixed;
+    bottom: clamp(16px, 2vw, 28px);
+    right: clamp(16px, 2vw, 28px);
+    overflow: hidden;
+    z-index: 99999;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50px;
+}
+
+.chat-button:hover {
+  background: #06476F;
+}
+
+.chat-button:active {
+  background: #043754;
+}
+
+/* Focus ring - always show on focus, not just keyboard */
+.chat-button:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px #ffffff, 0 0 0 5px #0062D3;
+}
+
+.chat-icon {
+  width: 26px;
+  height: 26px;
+  display: block;
+  flex-shrink: 0;
+}
+
+.chat-text {
+  white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+  .chat-button {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    width: 68px;
+    height: 68px;
+    min-height: 68px;
+    padding: 0;
+    border-radius: 50%;
+    gap: 0;
+    z-index: 9999;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .chat-text {
+    display: none;
+  }
+
+  .chat-icon svg {
+    width: 29px;
+    height: 29px;
+  }
+}
+
 #embeddedMessagingConversationButton,
 .embeddedMessagingConversationButtonWrapper {
   display: none !important;
@@ -35,48 +103,29 @@
   font-family: "Poppins SemiBold";
 }
 
-.contact-us__intro-webchat {
-  display: flex;
-  padding-top: 20px;
+  .contact-us__intro-webchat {
+    display: flex;
+    padding-top: 20px;
+  }
+
+  .contact-us__intro-webchat-text {
+    padding-left: 15px;
 }
 
-.contact-us__intro-webchat-text {
-  padding-left: 15px;
-}
-
-.hero-webchat-text {
-  margin: 11px 0 !important;
-}
+  .hero-webchat-text{
+    margin: 11px 0!important;
+  }
 </style>
-<script>
-// Registered as early as possible, this script runs in <head>, long before
-// the agentforceChatButton LWC mounts (Experience Cloud pages load a lot of
-// other framework machinery first). onEmbeddedMessagingReady can fire and be
-// gone before the component exists to hear it, so we remember here that it
-// happened, and the component checks this flag on mount as well as listening
-// for the event itself, to cover both the "already happened" and "still to
-// come" cases.
-// A shared window.* flag is deliberately NOT used here. LWS may not reflect
-// a plain property set on window by this unsandboxed script back into the
-// membrane-wrapped window a component sees, even though real events do cross
-// that boundary reliably (confirmed separately). So "already ready" state is
-// communicated via a request/response event instead: the component asks with
-// 'agentforce:queryReady' on mount, and if we already know we're ready, we
-// re-dispatch 'onEmbeddedMessagingReady' in response, the same event name the
-// component already listens for, no new event name for it to learn.
-var agentforceMessagingReady = false;
-window.addEventListener('onEmbeddedMessagingReady', function () {
-    console.log('[spike] onEmbeddedMessagingReady FIRED (early head markup listener)');
-    agentforceMessagingReady = true;
-});
-window.addEventListener('agentforce:queryReady', function () {
-    console.log('[spike] agentforce:queryReady received, already ready =', agentforceMessagingReady);
-    if (agentforceMessagingReady) {
-        window.dispatchEvent(new Event('onEmbeddedMessagingReady'));
-    }
-});
-console.log('[spike] early onEmbeddedMessagingReady listener registered');
+<a href="#" class="chat-button" aria-label="Chat now" id="agentforce-chatbot">
+  <span class="chat-icon">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M2.3999 2.3999V16.7999H5.3999V20.6999C5.3999 20.9999 5.5799 21.2399 5.8199 21.3599C5.8799 21.4199 5.9999 21.4199 6.1199 21.4199C6.2999 21.4199 6.4799 21.3599 6.5999 21.2399L11.0399 16.7999H21.5999V2.3999H2.3999ZM20.3999 15.5999H10.5599L6.5999 19.5599V15.5999H3.5999V3.5999H20.3999V15.5999ZM11.9999 11.0399L11.1599 10.1999L11.9999 9.3599L12.8399 10.1999L11.9999 11.0399ZM14.9999 11.0399L14.1599 10.1999L14.9999 9.3599L15.8399 10.1999L14.9999 11.0399ZM8.8799 11.0399L8.0399 10.1999L8.8799 9.3599L9.7199 10.1999L8.8799 11.0399Z" fill="white"/>
+</svg>
 
+  </span>
+  <span class="chat-text">Chat now</span>
+</a>
+<script>
 setTimeout(function() {
 var backToTop = document.querySelector('.back-to-top.js-back-to-top');
 if (backToTop) {
@@ -84,24 +133,13 @@ if (backToTop) {
 }
 }, 500);
 
-// Fires the same window event the agentforceChatButton LWC listens for.
-// Kept as a plain window event, not a direct call into the LWC, since
-// Head Markup code can't reach inside a component's shadow DOM anyway.
+
 function agentforceClick() {
-    window.dispatchEvent(new CustomEvent('agentforce:openChat'));
-}
-
-// Delegated click handler for the hero / contact-us "Chat now" links below,
-// which are inserted via innerHTML, so no inline onClick attribute is ever
-// written into the saved Head Markup (the sanitiser rejects that pattern).
-document.addEventListener('click', function (e) {
-    var link = e.target.closest('.js-agentforce-chat-now');
-    if (link) {
-        e.preventDefault();
-        agentforceClick();
+    var agentforceBtn = document.querySelector('#agentforce-chatbot');
+    if (agentforceBtn) {
+agentforceBtn.click();
     }
-});
-
+}
 var url = window.location.href;
 
 if (url.includes('hospitals')) {
@@ -109,7 +147,7 @@ var phoneNumber = document.querySelector('.cta-call.js-cta-call');
 var heroChatnow = document.createElement('div');
   if (phoneNumber) {
     heroChatnow.classList.add('hero-chat-now');
-heroChatnow.innerHTML = '<span class="chat-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2.3999 2.3999V16.7999H5.3999V20.6999C5.3999 20.9999 5.5799 21.2399 5.8199 21.3599C5.8799 21.4199 5.9999 21.4199 6.1199 21.4199C6.2999 21.4199 6.4799 21.3599 6.5999 21.2399L11.0399 16.7999H21.5999V2.3999H2.3999ZM20.3999 15.5999H10.5599L6.5999 19.5599V15.5999H3.5999V3.5999H20.3999V15.5999ZM11.9999 11.0399L11.1599 10.1999L11.9999 9.3599L12.8399 10.1999L11.9999 11.0399ZM14.9999 11.0399L14.1599 10.1999L14.9999 9.3599L15.8399 10.1999L14.9999 11.0399ZM8.8799 11.0399L8.0399 10.1999L8.8799 9.3599L9.7199 10.1999L8.8799 11.0399Z" fill="white"/></svg></span> <p class="hero-webchat-text"><a class="agentforce-chat-now-link js-agentforce-chat-now">Chat now</a> for instant help</p>';
+heroChatnow.innerHTML = '<span class="chat-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2.3999 2.3999V16.7999H5.3999V20.6999C5.3999 20.9999 5.5799 21.2399 5.8199 21.3599C5.8799 21.4199 5.9999 21.4199 6.1199 21.4199C6.2999 21.4199 6.4799 21.3599 6.5999 21.2399L11.0399 16.7999H21.5999V2.3999H2.3999ZM20.3999 15.5999H10.5599L6.5999 19.5599V15.5999H3.5999V3.5999H20.3999V15.5999ZM11.9999 11.0399L11.1599 10.1999L11.9999 9.3599L12.8399 10.1999L11.9999 11.0399ZM14.9999 11.0399L14.1599 10.1999L14.9999 9.3599L15.8399 10.1999L14.9999 11.0399ZM8.8799 11.0399L8.0399 10.1999L8.8799 9.3599L9.7199 10.1999L8.8799 11.0399Z" fill="white"/></svg></span> <p class="hero-webchat-text"><a onClick="agentforceClick()" class="agentforce-chat-now-link">Chat now</a> for instant help</p>';
 phoneNumber.append(heroChatnow);
   }
 setTimeout(function() {
@@ -118,7 +156,7 @@ var webformChatnow = document.createElement('div');
 var wrapper = document.createElement('div');
   if (element){
     webformChatnow.classList.add('contact-us__intro-webchat');
-webformChatnow.innerHTML = '<span class="chat-icon"><svg width="35" height="35" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2.3999 2.3999V16.7999H5.3999V20.6999C5.3999 20.9999 5.5799 21.2399 5.8199 21.3599C5.8799 21.4199 5.9999 21.4199 6.1199 21.4199C6.2999 21.4199 6.4799 21.3599 6.5999 21.2399L11.0399 16.7999H21.5999V2.3999H2.3999ZM20.3999 15.5999H10.5599L6.5999 19.5599V15.5999H3.5999V3.5999H20.3999V15.5999ZM11.9999 11.0399L11.1599 10.1999L11.9999 9.3599L12.8399 10.1999L11.9999 11.0399ZM14.9999 11.0399L14.1599 10.1999L14.9999 9.3599L15.8399 10.1999L14.9999 11.0399ZM8.8799 11.0399L8.0399 10.1999L8.8799 9.3599L9.7199 10.1999L8.8799 11.0399Z" fill="white"/></svg></span> <p class="contact-us__intro-webchat-text"><a class="agentforce-chat-now-link js-agentforce-chat-now">Chat now</a> for instant help</p>'
+webformChatnow.innerHTML = '<span class="chat-icon"><svg width="35" height="35" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2.3999 2.3999V16.7999H5.3999V20.6999C5.3999 20.9999 5.5799 21.2399 5.8199 21.3599C5.8799 21.4199 5.9999 21.4199 6.1199 21.4199C6.2999 21.4199 6.4799 21.3599 6.5999 21.2399L11.0399 16.7999H21.5999V2.3999H2.3999ZM20.3999 15.5999H10.5599L6.5999 19.5599V15.5999H3.5999V3.5999H20.3999V15.5999ZM11.9999 11.0399L11.1599 10.1999L11.9999 9.3599L12.8399 10.1999L11.9999 11.0399ZM14.9999 11.0399L14.1599 10.1999L14.9999 9.3599L15.8399 10.1999L14.9999 11.0399ZM8.8799 11.0399L8.0399 10.1999L8.8799 9.3599L9.7199 10.1999L8.8799 11.0399Z" fill="white"/></svg></span> <p class="contact-us__intro-webchat-text"><a onClick="agentforceClick()" class="agentforce-chat-now-link">Chat now</a> for instant help</p>'
 wrapper.className = 'contact-us__intro-wrapper';
 element.parentNode.insertBefore(wrapper, element);
 wrapper.appendChild(element);
@@ -131,7 +169,48 @@ wrapper.appendChild(webformChatnow);
 
 (function () {
 
-    // 1. CXone chat initialisation
+    // 1. Show / Hide custom button
+    function showCustomBtn() {
+        var btn = document.querySelector('.chat-button');
+        if (btn) {
+            btn.style.display = 'inline-flex';
+        }
+    }
+
+    function hideCustomBtn() {
+        var btn = document.querySelector('.chat-button');
+        if (btn) {
+            btn.style.display = 'none';
+        }
+    }
+
+    // 2. Hide button immediately on load until Salesforce is ready
+    var chatBtn = document.querySelector('.chat-button');
+    if (chatBtn) {
+        chatBtn.style.display = 'none';
+
+        // 3. Button click event
+        chatBtn.addEventListener('click', function (e) {
+            e.preventDefault();
+            openEmbeddedChat();
+        });
+    }
+
+    // 4. Embedded Messaging window event listeners
+    window.addEventListener('onEmbeddedMessagingWindowMinimized', showCustomBtn);
+    window.addEventListener('onEmbeddedMessagingWindowClosed', showCustomBtn);
+    window.addEventListener('onEmbeddedMessagingWindowMaximized', hideCustomBtn);
+
+    // 5. Show custom button only when Salesforce is fully ready
+    window.addEventListener('onEmbeddedMessagingReady', showCustomBtn);
+
+    // 6. Open chat
+    function openEmbeddedChat() {
+        embeddedservice_bootstrap.utilAPI.launchChat();
+        hideCustomBtn();
+    }
+
+    // 7. CXone chat initialisation
     function startCxoneChat(firstName, transcriptId, skillId) {
         (function (n, u) {
             window.CXoneDfo = n;
@@ -162,7 +241,7 @@ wrapper.appendChild(webformChatnow);
         cxone('chat', 'autoStartSession');
     }
 
-    // 2. Get skill ID based on message content
+    // 8. Get skill ID based on message content
     function getSkillId(messageText) {
         var text = messageText.toLowerCase();
 
@@ -177,7 +256,7 @@ wrapper.appendChild(webformChatnow);
         return '29204809';
     }
 
-    // 3. Salesforce Embedded Messaging init
+    // 9. Salesforce Embedded Messaging init
     function initEmbeddedMessaging() {
         var firstName = "";
         var transcriptId = "";
@@ -208,13 +287,6 @@ wrapper.appendChild(webformChatnow);
                 var payload = JSON.parse(event.detail.conversationEntry.entryPayload);
                 var messageText = "";
 
-                // DIAGNOSTIC ONLY. Logs the full payload for every bot message,
-                // not just the extracted text, so we can see whether anything
-                // structured (topic, intent, related record, custom field) is
-                // attached alongside the display text, specifically on the
-                // transfer message. Remove once reviewed.
-                console.log('[spike] full message payload', JSON.stringify(payload));
-
                 if (payload.abstractMessage &&
                     payload.abstractMessage.staticContent &&
                     payload.abstractMessage.staticContent.text) {
@@ -232,7 +304,7 @@ wrapper.appendChild(webformChatnow);
                     }
                 }
 
-                if (messageText.indexOf('Transferring the chat to the customer service team') !== -1) {
+                if (messageText.indexOf('Transferring the chat to a support executive') !== -1) {
                     skillId = getSkillId(messageText);
 
                     startCxoneChat(firstName, transcriptId, skillId);
@@ -257,48 +329,12 @@ wrapper.appendChild(webformChatnow);
         }
     }
 
-    // 4. Open chat on request from the agentforceChatButton LWC (or the
-    //    hero / contact-us links above), which dispatch 'agentforce:openChat'
-    //    instead of calling embeddedservice_bootstrap directly.
-    window.addEventListener('agentforce:openChat', function () {
-        if (window.embeddedservice_bootstrap && embeddedservice_bootstrap.utilAPI) {
-            embeddedservice_bootstrap.utilAPI.launchChat();
-        }
-    });
-
-    // 4b. DIAGNOSTIC ONLY, per the event-handling spike. Logs every
-    // documented Enhanced Chat event, not just the routing-related ones, so
-    // we can see the full set of things Salesforce considers to be
-    // happening during a CXone handoff and confirm nothing internal is
-    // actually changing hands. Does not change any existing handoff
-    // behaviour, the text-match in initEmbeddedMessaging() above still runs
-    // exactly as before. Remove this block once reviewed.
-    [
-        'onEmbeddedMessagingConversationRouted',
-        'onEmbeddedMessagingConversationParticipantChanged',
-        'onEmbeddedMessagingConversationStarted',
-        'onEmbeddedMessagingConversationClosed',
-        'onEmbeddedMessageDelivered',
-        'onEmbeddedMessagingInvitationAccepted',
-        'onEmbeddedMessagingInvitationRejected',
-        'onEmbeddedMessagingTranscriptRequestFailed',
-        'onEmbeddedMessagingButtonCreated',
-        'onEmbeddedMessagingBusinessHoursEnded',
-        'onEmbeddedMessagingWithinBusinessHours'
-    ].forEach(function (eventName) {
-        window.addEventListener(eventName, function (e) {
-            console.log('[spike] ' + eventName, JSON.stringify(e.detail));
-        });
-    });
-
-    // 5. Load Salesforce bootstrap script & kick off init
+    // 10. Load Salesforce bootstrap script & kick off init
     var sfScript = document.createElement('script');
     sfScript.type = 'text/javascript';
     sfScript.src = 'https://nuffieldhealth-crm--crmuat.sandbox.my.site.com/ESWAgentforceCustomerSu1768388929876/assets/js/bootstrap.min.js';
     sfScript.onload = initEmbeddedMessaging;
-    // document.body doesn't exist yet while <head> is still parsing, which is
-    // when this script runs. document.head always does, so append there.
-    document.head.appendChild(sfScript);
+    document.body.appendChild(sfScript);
 
 })();
 </script>
