@@ -213,6 +213,8 @@ wrapper.appendChild(webformChatnow);
     // 7. CXone chat initialisation
     function startCxoneChat(firstName, transcriptId, skillId) {
         (function (n, u) {
+            console.log('First Name = '+firstName);
+            console.log('Transcript Id = '+transcriptId)
             window.CXoneDfo = n;
             window[n] = window[n] || function () {
                 (window[n].q = window[n].q || []).push(arguments);
@@ -312,7 +314,7 @@ wrapper.appendChild(webformChatnow);
                     const match = messageText.match(/Hi\s+([^,]+),\s*I'm your Nuffield Health virtual assistant\./);
 
                     if (match) {
-                        const firstName = match[1].trim();
+                        firstName = match[1].trim();
                     }
                 }
             });
