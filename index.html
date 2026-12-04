@@ -212,8 +212,6 @@ wrapper.appendChild(webformChatnow);
 
     // 7. CXone chat initialisation
     function startCxoneChat(firstName, transcriptId, skillId) {
-		console.log('First Name = '+firstName);
-		console.log('Transcript Id = '+transcriptId);
         (function (n, u) {
             window.CXoneDfo = n;
             window[n] = window[n] || function () {
@@ -320,13 +318,13 @@ wrapper.appendChild(webformChatnow);
             });
 
              embeddedservice_bootstrap.init(
-				'00DUE000008zjMz',
-				'Agentforce_Customer_Support',
-				'https://nuffieldhealth-crm--mintdev.sandbox.my.site.com/ESWAgentforceCustomerSu1777529445343',
-				{
-					scrt2URL: 'https://nuffieldhealth-crm--mintdev.sandbox.my.salesforce-scrt.com'
-				}
-			);
+              '00D8E0000008ucN',
+              'Agentforce_Customer_Support',
+              'https://nuffieldhealth-crm--crmuat.sandbox.my.site.com/ESWAgentforceCustomerSu1768388929876',
+              {
+                scrt2URL: 'https://nuffieldhealth-crm--crmuat.sandbox.my.salesforce-scrt.com'
+              }
+            );
 
         } catch (err) {
             console.error('Error loading Embedded Messaging: ', err);
@@ -336,7 +334,7 @@ wrapper.appendChild(webformChatnow);
     // 10. Load Salesforce bootstrap script & kick off init
     var sfScript = document.createElement('script');
     sfScript.type = 'text/javascript';
-    sfScript.src = 'https://nuffieldhealth-crm--mintdev.sandbox.my.site.com/ESWAgentforceCustomerSu1777529445343/assets/js/bootstrap.min.js';
+    sfScript.src = 'https://nuffieldhealth-crm--crmuat.sandbox.my.site.com/ESWAgentforceCustomerSu1768388929876/assets/js/bootstrap.min.js';
     sfScript.onload = initEmbeddedMessaging;
     document.body.appendChild(sfScript);
 
