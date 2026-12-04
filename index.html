@@ -213,8 +213,6 @@ wrapper.appendChild(webformChatnow);
     // 7. CXone chat initialisation
     function startCxoneChat(firstName, transcriptId, skillId) {
         (function (n, u) {
-            console.log('First Name = '+firstName);
-            console.log('Transcript Id = '+transcriptId)
             window.CXoneDfo = n;
             window[n] = window[n] || function () {
                 (window[n].q = window[n].q || []).push(arguments);
@@ -267,6 +265,13 @@ wrapper.appendChild(webformChatnow);
         try {
             embeddedservice_bootstrap.settings.language = 'en_US';
 
+            window.addEventListener("onEmbeddedMessagingPreChatSubmitted", function (event) {
+                if (event.detail &&
+                    event.detail.prechatSubmitFields &&
+                    event.detail.prechatSubmitFields._firstName) {
+                    firstName = event.detail.prechatSubmitFields._firstName;
+                }
+            });
 
             var IDLE_TIME = 5 * 60 * 1000;
             var idleTimer = null;
@@ -307,15 +312,6 @@ wrapper.appendChild(webformChatnow);
                     setTimeout(function () {
                         embeddedservice_bootstrap.userVerificationAPI.clearSession(true);
                     }, 4000);
-                }
-
-                // Fetching Customer Name
-                if (messageText && messageText.includes("I'm your Nuffield Health virtual assistant.")) {
-                    const match = messageText.match(/Hi\s+([^,]+),\s*I'm your Nuffield Health virtual assistant\./);
-
-                    if (match) {
-                        firstName = match[1].trim();
-                    }
                 }
             });
 
